@@ -1,0 +1,76 @@
+package com.test.belajarcoroutine
+
+import android.os.Bundle
+import android.util.Log
+import androidx.activity.enableEdgeToEdge
+import androidx.appcompat.app.AppCompatActivity
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
+import com.test.belajarcoroutine.databinding.ActivityMainBinding
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.GlobalScope
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.newSingleThreadContext
+import kotlinx.coroutines.withContext
+
+class MainActivity : AppCompatActivity() {
+
+    private lateinit var binding: ActivityMainBinding
+
+    val TAG = "MainActivity"
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        enableEdgeToEdge()
+
+        binding = ActivityMainBinding.inflate(layoutInflater)
+        setContentView(binding.root)
+        ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main)) { v, insets ->
+            val systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
+            v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom)
+            insets
+        }
+
+        // error delay
+//        delay(5000L)
+//        doNetworkCall();
+
+        GlobalScope.launch {
+            // Jika apk diclose sebelum fungsi ini dieksekusi maka hanya menampilkan log Hello from thread
+            Log.d(TAG, "Coroutine says hello from thread ${Thread.currentThread().name}")
+            // delay hanya dapat digunakan pada function thread jika diluar fungsi ini error
+            delay(5000L)
+
+            val networkCallAnswer = doNetworkCall();
+            val networkCallAnswer2 = doNetworkCall2();
+            Log.d(TAG, networkCallAnswer)
+            Log.d(TAG, networkCallAnswer2)
+        }
+
+        Log.d(TAG, "Hello from thread ${Thread.currentThread().name}")
+
+        // Coroutine contexts
+        // Dispatchers.IO untuk data operations networking writing to database
+        // Dispatchers.Default untuk data compleks dan calculations example 10.000 element in main thread
+        // Dispatchers.Unconfined untuk Unconfined thread dan tetap di thread sampai function resume
+        GlobalScope.launch (Dispatchers.IO) {
+            Log.d(TAG, "Starting coroutine in thread ${Thread.currentThread().name}")
+            val answer = doNetworkCall()
+            withContext(Dispatchers.Main) {
+                Log.d(TAG, "Setting text in thread ${Thread.currentThread().name}")
+                binding.tvDummy.text = answer
+            }
+        }
+    }
+
+    suspend fun doNetworkCall() : String {
+        delay(3000L)
+        return "This is the answer"
+    }
+
+    suspend fun doNetworkCall2() : String {
+        delay(3000L)
+        return "This is the answer"
+    }
+}
