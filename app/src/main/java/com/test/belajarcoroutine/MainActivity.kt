@@ -12,6 +12,7 @@ import kotlinx.coroutines.GlobalScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.newSingleThreadContext
+import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withContext
 
 class MainActivity : AppCompatActivity() {
@@ -32,7 +33,7 @@ class MainActivity : AppCompatActivity() {
             insets
         }
 
-        // error delay
+        // error delay because cant use in coroutine
 //        delay(5000L)
 //        doNetworkCall();
 
@@ -62,6 +63,24 @@ class MainActivity : AppCompatActivity() {
                 binding.tvDummy.text = answer
             }
         }
+
+        Log.d(TAG, "Before runBlocking")
+        runBlocking {
+            launch(Dispatchers.IO) {
+                delay(3000L)
+                Log.d(TAG, "Finsihed IO coroutine 1")
+            }
+
+            launch(Dispatchers.IO) {
+                delay(3000L)
+                Log.d(TAG, "Finsihed IO coroutine 2")
+            }
+
+            Log.d(TAG, "Start of runBlocking")
+            delay(5000L)
+            Log.d(TAG, "End of runBlocking")
+        }
+        Log.d(TAG, "After runBlocking")
     }
 
     suspend fun doNetworkCall() : String {
