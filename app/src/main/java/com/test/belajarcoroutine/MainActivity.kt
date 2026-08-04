@@ -10,10 +10,12 @@ import com.test.belajarcoroutine.databinding.ActivityMainBinding
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.GlobalScope
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.newSingleThreadContext
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeout
 
 class MainActivity : AppCompatActivity() {
 
@@ -81,6 +83,38 @@ class MainActivity : AppCompatActivity() {
             Log.d(TAG, "End of runBlocking")
         }
         Log.d(TAG, "After runBlocking")
+
+
+        val job = GlobalScope.launch(Dispatchers.Default) { 
+            repeat(5){
+                Log.d(TAG, "Coroutine is still working...")
+                delay(1000L)
+            }
+        }
+
+        val jobCalculation = GlobalScope.launch (Dispatchers.Default){
+            Log.d(TAG, "Starting Long running calculation...")
+            withTimeout(3000L){
+                for (i in 30..40){
+                    if (isActive){
+                        Log.d(TAG, "Result for i = $i: ${fib(i)}")
+                    }
+                }
+            }
+
+            Log.d(TAG, "Ending long running calculation...")
+        }
+
+        runBlocking { 
+            job.join()
+            delay(2000L)
+            job.cancel()
+            Log.d(TAG, "Main Thread is Continuing...")
+
+            delay(2000L)
+            jobCalculation.cancel()
+            Log.d(TAG, "Canceled job!")
+        }
     }
 
     suspend fun doNetworkCall() : String {
@@ -91,5 +125,11 @@ class MainActivity : AppCompatActivity() {
     suspend fun doNetworkCall2() : String {
         delay(3000L)
         return "This is the answer"
+    }
+
+    fun fib(n: Int): Long {
+        return if (n == 0) 0
+        else if (n == 1) 1
+        else fib(n - 1) + fib(n - 2)
     }
 }
