@@ -9,6 +9,7 @@ import androidx.core.view.WindowInsetsCompat
 import com.test.belajarcoroutine.databinding.ActivityMainBinding
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.GlobalScope
+import kotlinx.coroutines.async
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
@@ -16,6 +17,7 @@ import kotlinx.coroutines.newSingleThreadContext
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeout
+import kotlin.system.measureTimeMillis
 
 class MainActivity : AppCompatActivity() {
 
@@ -115,6 +117,35 @@ class MainActivity : AppCompatActivity() {
             jobCalculation.cancel()
             Log.d(TAG, "Canceled job!")
         }
+
+//        ---------------------------------------------------------------------------------------------
+
+        GlobalScope.launch(Dispatchers.IO) {
+            val time = measureTimeMillis {
+//                CARA 1 (Request time 6s)
+//                val answer1 = networkCall1()
+//                val answer2 = networkCall2()
+
+//                CARA 2 BAD Practice (Request time 3s)
+//                var answer1: String? = null
+//                var answer2: String? = null
+//                val job1 = launch { answer1 = networkCall1() }
+//                val job2 = launch { answer2 = networkCall2() }
+//                job1.join()
+//                job2.join()
+
+//                Log.d(TAG, "Answer1 is $answer1")
+//                Log.d(TAG, "Answer2 is $answer2")
+
+//                CARA 3 (Request time 3s)
+                val answer1 = async { networkCall1() }
+                val answer2 = async { networkCall2() }
+
+                Log.d(TAG, "Answer1 is ${answer1.await()}")
+                Log.d(TAG, "Answer2 is ${answer2.await()}")
+            }
+            Log.d(TAG, "Requests took $time ms.")
+        }
     }
 
     suspend fun doNetworkCall() : String {
@@ -131,5 +162,15 @@ class MainActivity : AppCompatActivity() {
         return if (n == 0) 0
         else if (n == 1) 1
         else fib(n - 1) + fib(n - 2)
+    }
+
+    suspend fun networkCall1(): String {
+        delay(3000L)
+        return "Answer 1"
+    }
+
+    suspend fun networkCall2(): String {
+        delay(3000L)
+        return "Answer 2"
     }
 }
