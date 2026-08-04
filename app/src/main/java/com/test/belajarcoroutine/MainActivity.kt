@@ -1,11 +1,13 @@
 package com.test.belajarcoroutine
 
+import android.content.Intent
 import android.os.Bundle
 import android.util.Log
 import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
+import androidx.lifecycle.lifecycleScope
 import com.test.belajarcoroutine.databinding.ActivityMainBinding
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.GlobalScope
@@ -146,6 +148,35 @@ class MainActivity : AppCompatActivity() {
             }
             Log.d(TAG, "Requests took $time ms.")
         }
+
+//        ---------------------------------------------------------------------------------------------
+
+            binding.btnStartActivity.setOnClickListener {
+                // Cara 1 tidak di destroy tetap jalan coroutine di main walau sudah pindah activity
+//                GlobalScope.launch {
+//                    while (true){
+//                        delay(1000L)
+//                        Log.d(TAG, "Still running...")
+//                    }
+//                }
+
+                // Cara 2
+                lifecycleScope.launch {
+                    while (true){
+                        delay(1000L)
+                        Log.d(TAG, "Still running...")
+                    }
+                }
+
+                GlobalScope.launch {
+                    delay(5000L)
+                    Intent(this@MainActivity, SecondActivity::class.java).also {
+                        startActivity(it)
+                        finish()
+                    }
+                }
+            }
+
     }
 
     suspend fun doNetworkCall() : String {
