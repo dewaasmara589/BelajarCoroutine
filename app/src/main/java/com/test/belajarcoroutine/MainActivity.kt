@@ -24,6 +24,14 @@ import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.tasks.await
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeout
+import retrofit2.Call
+import retrofit2.Callback
+import retrofit2.Response
+import com.test.belajarcoroutine.Comment
+import retrofit2.Retrofit
+import retrofit2.await
+import retrofit2.awaitResponse
+import retrofit2.converter.gson.GsonConverterFactory
 import kotlin.system.measureTimeMillis
 
 @Keep
@@ -35,6 +43,8 @@ data class Person(
 class MainActivity : AppCompatActivity() {
 
     private lateinit var binding: ActivityMainBinding
+
+    val BASE_URL = "https://jsonplaceholder.typicode.com"
 
     val TAG = "MainActivity"
 
@@ -245,6 +255,47 @@ class MainActivity : AppCompatActivity() {
                 }
         }.addOnFailureListener { exception ->
             Log.d("Firestore", "Get failed with ", exception)
+        }
+
+//        ---------------------------------------------------------------------------------------------
+
+        val api =  Retrofit.Builder()
+            .baseUrl(BASE_URL)
+            .addConverterFactory(GsonConverterFactory.create())
+            .build()
+            .create(MyAPI::class.java);
+
+        // Cara 1 UMUM
+//        api.getComments().enqueue(object : Callback<List<Comment>> {
+//            override fun onFailure(call: Call<List<Comment>>, t: Throwable) {
+//                Log.d(TAG, "ERROR: $t")
+//            }
+//
+//            override fun onResponse(call: Call<List<Comment>>, response: Response<List<Comment>>) {
+//                if (response.isSuccessful) {
+//                    response.body()?.let { comments ->
+//                        for (comment in comments) {
+//                            Log.d(TAG, comment.toString())
+//                        }
+//                    }
+//                }
+//            }
+//        })
+
+        // Cara 2 dengan Coroutine Simple and Clean Code
+        GlobalScope.launch(Dispatchers.IO) {
+            // tanpa bisa handle error API
+//            val comments = api.getComments().await()
+
+            // handle error API jika format interface fun getComments(): Call<List<Comment>>
+//            val response = api.getComments().awaitResponse()
+
+            val response = api.getComments()
+            if (response.isSuccessful){
+                for (comment in response.body()!!) {
+                    Log.d(TAG, comment.toString())
+                }
+            }
         }
 
     }
