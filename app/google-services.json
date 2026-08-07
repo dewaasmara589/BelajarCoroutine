@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "12443254610",
+    "project_id": "test-coroutines-android-kotlin",
+    "storage_bucket": "test-coroutines-android-kotlin.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:12443254610:android:3f6754bb8bb4737068c48b",
+        "android_client_info": {
+          "package_name": "com.test.belajarcoroutine"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBcXdmT8t-h4MUiS8Xkq9yHO9DENX2sarE"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

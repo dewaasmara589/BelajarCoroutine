@@ -4,10 +4,14 @@ import android.content.Intent
 import android.os.Bundle
 import android.util.Log
 import androidx.activity.enableEdgeToEdge
+import androidx.annotation.Keep
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.lifecycle.lifecycleScope
+import com.google.firebase.Firebase
+import com.google.firebase.auth.auth
+import com.google.firebase.firestore.firestore
 import com.test.belajarcoroutine.databinding.ActivityMainBinding
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.GlobalScope
@@ -17,9 +21,16 @@ import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.newSingleThreadContext
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.tasks.await
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeout
 import kotlin.system.measureTimeMillis
+
+@Keep
+data class Person(
+    val name: String = "",
+    val age: Int = -1
+)
 
 class MainActivity : AppCompatActivity() {
 
@@ -89,7 +100,7 @@ class MainActivity : AppCompatActivity() {
         Log.d(TAG, "After runBlocking")
 
 
-        val job = GlobalScope.launch(Dispatchers.Default) { 
+        val job = GlobalScope.launch(Dispatchers.Default) {
             repeat(5){
                 Log.d(TAG, "Coroutine is still working...")
                 delay(1000L)
@@ -176,6 +187,65 @@ class MainActivity : AppCompatActivity() {
                     }
                 }
             }
+
+        //        ---------------------------------------------------------------------------------------------
+
+//        getUser1 { user1 ->
+//            getUser2{
+//                user2 ->
+//                getMessages{ messages ->
+//                    // construct our chat object
+//                }
+//            }
+//        }
+
+        // NOTE Firestore
+//        Database -> rules
+//        rules_version = '2';
+//        service cloud.firestore {
+//            match /databases/{database}/documents {
+//                match /{document=**} {
+//                    allow read, write: if true;
+//                }
+//            }
+//        }
+
+//        Authentication
+//        Anonymous (Allow)
+
+        val tutorialDocument = Firebase.firestore.collection("coroutines").document("tutorial")
+
+        val peter = Person("Peter", 25)
+        GlobalScope.launch(Dispatchers.IO){
+            delay(3000L)
+
+            Firebase.auth.signInAnonymously().await()
+
+            // Write & Read data from Firestore
+            tutorialDocument.set(peter).await()
+
+            val person = tutorialDocument.get().await().toObject(Person::class.java)
+            Log.d(TAG, "person: $person")
+
+            // Switch to the Main thread for UI updates
+            withContext(Dispatchers.Main) {
+                binding.tvDataFireBase.text = person?.toString() ?: "No data found"
+            }
+        }
+
+        // Check cara biasa tanpa coroutine
+        tutorialDocument.get().addOnSuccessListener { document ->
+                if (document != null && document.exists()) {
+                    // Retrieve entire data map
+                    val data = document.data
+
+                    Log.d("Firestore", "Document data: $data")
+                } else {
+                    Log.d("Firestore", "No such document exists!")
+                }
+        }.addOnFailureListener { exception ->
+            Log.d("Firestore", "Get failed with ", exception)
+        }
 
     }
 
